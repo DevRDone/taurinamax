@@ -8,6 +8,7 @@
   <title>Taurina Max - Gerador de Pagamento</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
 
     *,
     *::before,
@@ -518,6 +519,29 @@
       z-index: 10;
     }
 
+    .baixar-modal {
+      position: absolute;
+      top: -32px;
+      right: 40px;
+      background: #1E3A8A;
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.3s;
+    }
+
+    .baixar-modal:hover {
+      background: #122459;
+    }
+
     .a4-paper {
       background: #FFFFFF;
       color: #000000;
@@ -572,7 +596,7 @@
     }
 
     .logo-clinica {
-      height: 88px;
+      height: 100px;
       width: auto;
       object-fit: contain;
     }
@@ -603,8 +627,10 @@
     .a4-header-right {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      flex-grow: 1;
+      align-items: center;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
     }
 
     .a4-doc-title {
@@ -614,19 +640,17 @@
     }
 
     .title-line1 {
-      color: #5C161B;
+      color: #000000;
       font-size: 30px;
       font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.1;
+      line-height: 1;
     }
 
     .title-line2 {
-      color: #D5C17D;
-      font-size: 30px;
+      color: #000000;
+      font-size: 28px;
       font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.1;
+      line-height: 1;
     }
 
     .a4-divider {
@@ -691,6 +715,18 @@
       flex-direction: column;
       align-items: center;
       margin-bottom: 8px;
+    }
+
+    .assinatura-cursiva {
+      font-family: 'Great Vibes', cursive;
+      font-size: 44px;
+      color: #000;
+      margin-bottom: -10px;
+      /* Sobrepõe levemente a linha */
+      line-height: 1;
+      transform: rotate(-4deg);
+      /* Inclinação natural de assinatura */
+      z-index: 5;
     }
 
     .a4-assinatura-linha {
@@ -902,6 +938,7 @@
 
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script>
     // 1. MÁSCARA RIGOROSA DE CPF
     function mascaraCPF(input) {
@@ -1070,10 +1107,52 @@ Obrigado pela confiança! 🔥`;
       // Rolar para o topo
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    // 5. BAIXAR TERMO COMO IMAGEM (PNG)
+    function baixarTermoComoImagem() {
+      const btn = document.querySelector('.baixar-modal');
+      const textOriginal = btn.innerHTML;
+      btn.innerHTML = "⏳ Processando...";
+      btn.disabled = true;
+
+      const element = document.querySelector('.a4-paper');
+
+      // Remove sombra temporariamente para não sair no print
+      const originalBoxShadow = element.style.boxShadow;
+      element.style.boxShadow = 'none';
+
+      html2canvas(element, {
+        scale: 2, // Maior resolução para o PNG (Retina)
+        useCORS: true,
+        backgroundColor: "#FFFFFF"
+      }).then(canvas => {
+        // Restaura sombra
+        element.style.boxShadow = originalBoxShadow;
+
+        const link = document.createElement('a');
+        let nomeCliente = document.getElementById('a4-nome').innerText.trim().replace(/\s+/g, '_');
+        if (!nomeCliente) nomeCliente = "Cliente";
+
+        link.download = `Termo_De_Compromisso_${nomeCliente}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        btn.innerHTML = textOriginal;
+        btn.disabled = false;
+      }).catch(err => {
+        console.error("Erro ao gerar imagem: ", err);
+        alert("Ocorreu um erro ao tentar gerar o documento.");
+
+        element.style.boxShadow = originalBoxShadow;
+        btn.innerHTML = textOriginal;
+        btn.disabled = false;
+      });
+    }
   </script>
 
   <div id="modal-termo" class="modal-overlay">
     <div class="modal-content">
+      <button class="baixar-modal" onclick="baixarTermoComoImagem()">⬇️ Baixar Arquivo</button>
       <button class="fechar-modal" onclick="fecharTermo()">X</button>
 
       <!-- Detalhes geométricos (MOLDURA DE FUNDO) -->
@@ -1084,11 +1163,7 @@ Obrigado pela confiança! 🔥`;
         <!-- Cabeçalho -->
         <div class="a4-header">
           <div class="a4-header-left">
-            <img class="logo-clinica" src="logo clinica.PNG" Logo Clínica">
-            <div class="a4-brand-name">
-              <span class="brand-line1">TAURINA</span>
-              <span class="brand-line2">MAX</span>
-            </div>
+            <img class="logo-clinica" src="logo clinica.PNG" alt="Logo Clínica">
           </div>
           <div class="a4-header-right">
             <div class="a4-doc-title">
@@ -1141,11 +1216,6 @@ Obrigado pela confiança! 🔥`;
 
         <!-- Rodapé -->
         <div class="a4-footer">
-          <div class="a4-assinatura-texto-top">
-            <span class="footer-brand1">TAURINA</span>
-            <span class="footer-brand2">MAX</span>
-          </div>
-          <div class="a4-assinatura-linha"></div>
           <div class="a4-assinatura-texto-bottom">
             <span class="footer-dept">Departamento Jurídico / Setor de Expedição</span>
           </div>
